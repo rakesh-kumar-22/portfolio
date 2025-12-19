@@ -181,6 +181,76 @@ window.addEventListener('scroll', () => {
     });
 });
 
+// ChatGPT-style Streaming Effect for About Section
+function streamingEffect() {
+    const aboutText = document.getElementById('about-text');
+    const fullText = aboutText.innerHTML;
+    const words = fullText.split(' ');
+    
+    aboutText.innerHTML = '<span class="streaming-cursor"></span>';
+    
+    let wordIndex = 0;
+    let currentText = '';
+    
+    function addWord() {
+        if (wordIndex < words.length) {
+            currentText += (wordIndex > 0 ? ' ' : '') + words[wordIndex];
+            aboutText.innerHTML = currentText + '<span class="streaming-cursor"></span>';
+            wordIndex++;
+            
+            // Variable delay for more natural feel
+            const delay = Math.random() * 100 + 50; // 50-150ms
+            setTimeout(addWord, delay);
+        } else {
+            // Remove cursor when done
+            aboutText.innerHTML = currentText;
+        }
+    }
+    
+    // Start after a brief delay
+    setTimeout(addWord, 800);
+}
+
+// Intersection Observer for About Section
+const aboutObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            streamingEffect();
+            aboutObserver.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.3 });
+
+// Experience Tabs Functionality
+function initExperienceTabs() {
+    const tabs = document.querySelectorAll('.experience-tab');
+    const contents = document.querySelectorAll('.experience-detail');
+    
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const targetTab = tab.dataset.tab;
+            
+            // Remove active class from all tabs and contents
+            tabs.forEach(t => t.classList.remove('active'));
+            contents.forEach(c => c.classList.remove('active'));
+            
+            // Add active class to clicked tab and corresponding content
+            tab.classList.add('active');
+            document.getElementById(targetTab).classList.add('active');
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const aboutSection = document.getElementById('about-text');
+    if (aboutSection) {
+        aboutObserver.observe(aboutSection);
+    }
+    
+    // Initialize experience tabs
+    initExperienceTabs();
+});
+
 // Scroll to Top Button Functionality
 const scrollToTopBtn = document.getElementById('scrollToTop');
 
